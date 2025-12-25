@@ -1,0 +1,200 @@
+.club-preview {
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 16px;
+    margin: 0 12px 12px 12px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.club-preview:hover {
+    border-color: #cbd5e1;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+}
+
+.club-preview.selected {
+    border-color: #3B82F6;
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    box-shadow: 0 8px 30px rgba(59, 130, 246, 0.15);
+}
+
+/* Убираем псевдоэлемент (зелёный кружок) для выбранного элемента */
+.club-preview.selected::before,
+.club-preview.selected::after,
+.club-preview .status-dot,
+.club-preview .status-text,
+.club-preview .status-label {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+/* на всякий случай — соседние селекторы проекта */
+.club-item.active::before,
+.club-item .status-active,
+.preview-status .status-label {
+  display: none !important;
+}
+
+.preview-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.preview-avatar {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.avatar-image {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    object-fit: cover;
+    border: 2px solid white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.avatar-placeholder {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: white;
+    border: 2px solid white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.selected-indicator {
+    position: absolute;
+    bottom: -4px;
+    right: -4px;
+    width: 20px;
+    height: 20px;
+    background: #10b981;
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+.preview-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+}
+
+.preview-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Стили для клубов на главной */
+.club-meta {
+    flex: 1;
+}
+
+.club-name {
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: #1e293b !important;
+    margin-bottom: 4px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+}
+
+.student-badge {
+    font-size: 14px;
+    background: #10b981;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.club-city {
+    font-size: 14px !important;
+    color: #64748b !important;
+}
+
+.preview-status {
+    flex-shrink: 0;
+}
+
+.status-active {
+    display: none !important;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    display: block;
+}
+
+.preview-location {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.location-icon {
+    font-size: 14px;
+    opacity: 0.7;
+}
+
+.preview-stats {
+    display: flex;
+    gap: 12px;
+}
+
+.preview-stat {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #f8fafc;
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid #e2e8f0;
+}
+
+.stat-icon {
+    font-size: 14px;
+    color: #64748b;
+}
+
+.stat-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #475569;
+}

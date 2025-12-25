@@ -1,0 +1,60 @@
+.map-container {
+    height: 100%;
+    min-height: 400px;
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.leaflet-map {
+    height: 100%;
+    width: 100%;
+}
+
+/* Скрываем attribution */
+.leaflet-control-attribution {
+    display: none !important;
+}
+
+.custom-popup .leaflet-popup-content-wrapper {
+    border-radius: 10px;
+    padding: 5px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.popup-content {
+    padding: 15px;
+    min-width: 200px;
+}
+
+.popup-content h4 {
+    margin: 0 0 8px 0;
+    color: #0f172a;
+    font-size: 16px;
+}
+
+.popup-content p {
+    margin: 0 0 6px 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.popup-button {
+    background: #3B82F6;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 10px;
+    width: 100%;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.popup-button:hover {
+    background: #2563EB;
+}

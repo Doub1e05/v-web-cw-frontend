@@ -1,0 +1,213 @@
+:root {
+  /* Новая гармоничная палитра */
+ --primary: #3B82F6;      /* Синий */
+  --primary-dark: #2563EB;
+  --primary-light: #60A5FA;
+  
+  --secondary: #10B981;    /* Изумрудный */
+  --secondary-dark: #059669;
+  
+  --accent: #8B5CF6;       /* Фиолетовый */
+  --accent-dark: #7C3AED;
+  
+  /* Градиенты */
+  --gradient-primary: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+  --gradient-secondary: linear-gradient(135deg, var(--secondary) 0%, #3B82F6 100%);
+  
+  /* Светлые нейтральные цвета */
+  --dark: #F8FAFC;         /* Очень светлый фон вместо темного */
+  --dark-lighter: #F1F5F9;
+  --gray-900: #E2E8F0;
+  --gray-800: #CBD5E1;
+  --gray-700: #94A3B8;
+  --gray-600: #64748B;
+  --gray-500: #475569;
+  --gray-400: #334155;
+  --gray-300: #1E293B;
+  --gray-200: #0F172A;
+  --light: #0F172A;        /* Темный текст на светлом фоне */
+  
+  /* Фоны - светлые */
+  --bg-primary: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%);
+  --bg-card: rgba(255, 255, 255, 0.95);
+  --bg-card-hover: rgba(255, 255, 255, 1);
+  
+  /* Эффекты */
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07);
+  --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.12)
+  
+  /* Скругления */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-2xl: 30px;
+  --radius-3xl: 40px;
+  --radius-full: 9999px;
+  
+  /* Анимации */
+  --transition-fast: 150ms ease;
+  --transition: 250ms ease;
+  --transition-slow: 350ms ease;
+}
+
+/* Базовые сбросы */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  background: var(--bg-primary);
+  color: var(--light);
+  min-height: 100vh;
+  line-height: 1.5;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+}
+/* Убираем отступы у всех контейнеров */
+.app-layout {
+  min-height: 100vh;
+  background: var(--dark);
+  margin: 0;
+  padding: 0;
+}
+
+/* Кастомный скроллбар */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Анимации */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.fade-in {
+  animation: fadeIn var(--transition) ease-out;
+}
+
+/* Убрать зелёный индикатор активного пункта списка клубов */
+.club-list .club-item.active::before,
+.club-item.active::before {
+  display: none !important;
+}
+
+/* Принудительно показываем аватарки клубов и корректно масштабируем */
+.club-avatar img,
+.club-card img,
+.club-preview img {
+  display: block !important;
+  width: 48px !important;
+  height: 48px !important;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Общий fallback для картинок */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Стили для страницы участника */
+.member-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-top: 20px;
+}
+
+.member-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.member-avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 20px;
+  object-fit: cover;
+  border: 2px solid var(--primary);
+  box-shadow: var(--shadow-md);
+}
+
+.member-info h2 {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--light);
+  margin-bottom: 5px;
+}
+
+.member-info p {
+  font-size: 16px;
+  color: var(--gray-600);
+}
+
+.member-details {
+  margin-bottom: 30px;
+}
+
+.member-details h3 {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--light);
+  margin-bottom: 15px;
+}
+
+.member-details p {
+  margin-bottom: 10px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.back-button {
+  padding: 12px 24px;
+  background: var(--gradient-primary);
+  color: white;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.back-button:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
