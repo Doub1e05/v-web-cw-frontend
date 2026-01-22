@@ -19,6 +19,11 @@ let clubsCache = null;
 let clubsCacheTime = 0;
 const CACHE_TTL = 1000 * 60; // 1 мин
 
+export function invalidateClubsCache() {
+  clubsCache = null;
+  clubsCacheTime = 0;
+}
+
 // --- Auth API ---
 export async function login(email, password) {
   const formData = new FormData();
@@ -43,6 +48,15 @@ export async function updateMe(payload) {
   return res.data;
 }
 
+export async function uploadMyAvatar(file) {
+  const formData = new FormData();
+  formData.append('file', file);
+  const res = await api.post('/users/me/avatar', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return res.data;
+}
+
 export async function getUsers({ q = '', skip = 0, limit = 100 } = {}) {
   const res = await api.get("/users", { params: { q: q || undefined, skip, limit } });
   return res.data;
@@ -55,6 +69,11 @@ export async function getUserById(userId) {
 
 export async function updateUserAdmin(userId, payload) {
   const res = await api.patch(`/users/${userId}`, payload);
+  return res.data;
+}
+
+export async function resetUserPasswordAdmin(userId, password) {
+  const res = await api.post(`/users/${userId}/reset_password`, { password });
   return res.data;
 }
 

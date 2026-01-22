@@ -27,7 +27,6 @@ const AdminUsersPage = () => {
 
   useEffect(() => {
     if (user?.role === 'admin') load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.role]);
 
   if (loading) return <div style={{ padding: 24 }}>Загрузка...</div>;

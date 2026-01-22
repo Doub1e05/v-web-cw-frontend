@@ -248,7 +248,12 @@ const ClubPage = () => {
             />
           </div>
           <div className="club-page-info">
-            <h1 className="club-page-title">{club.name} {club.is_student === 1 && <span className="club-page-student-badge">🎓 Студенческий</span>}</h1>
+            <h1 className="club-page-title">
+              {club.name}{' '}
+              {club.is_student === 1 && (
+                <span className="student-badge" title="Студенческий клуб">🎓</span>
+              )}
+            </h1>
             <div className="club-page-meta">
               <div className="club-page-meta-badge location"><span className="club-page-meta-icon">📍</span>{club.city}</div>
               <div className="club-page-meta-badge members"><span className="club-page-meta-icon">👥</span>{club.members?.length || 0} участников</div>

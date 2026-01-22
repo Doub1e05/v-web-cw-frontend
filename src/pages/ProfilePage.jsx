@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { updateMe } from '../services/api';
+import { invalidateClubsCache, updateMe, uploadMyAvatar } from '../services/api';
 import { normalizeImageSrc } from '../utils/imageSrc';
 
 const ProfilePage = () => {
@@ -10,6 +10,8 @@ const ProfilePage = () => {
 
   const [fullName, setFullName] = useState('');
   const [avatar, setAvatar] = useState('');
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [uploading, setUploading] = useState(false);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
 
@@ -25,12 +27,32 @@ const ProfilePage = () => {
 
   const previewSrc = useMemo(() => normalizeImageSrc(avatar) || '/images/avatars/default.png', [avatar]);
 
+  const onUploadAvatar = async () => {
+    if (!avatarFile) return;
+    setStatus('');
+    setError('');
+    setUploading(true);
+    try {
+      const updated = await uploadMyAvatar(avatarFile);
+      setAvatar(updated?.avatar || '');
+      setAvatarFile(null);
+      invalidateClubsCache();
+      await refreshMe();
+      setStatus('Аватар обновлён');
+    } catch (e2) {
+      setError(e2?.response?.data?.detail || 'Не удалось загрузить аватар');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const onSave = async (e) => {
     e.preventDefault();
     setStatus('');
     setError('');
     try {
       await updateMe({ full_name: fullName, avatar });
+      invalidateClubsCache();
       await refreshMe();
       setStatus('Сохранено');
     } catch (e2) {
@@ -71,9 +93,29 @@ const ProfilePage = () => {
           <input value={avatar} onChange={(e) => setAvatar(e.target.value)} placeholder="/static/images/..." />
         </label>
 
-        <button type="submit" className="nav-btn primary" style={{ width: 'fit-content' }}>
-          Сохранить
-        </button>
+        <label style={{ display: 'grid', gap: 6 }}>
+          <span>Загрузить аватар (файл)</span>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) => setAvatarFile(e.target.files?.[0] || null)}
+          />
+        </label>
+
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="nav-btn"
+            onClick={onUploadAvatar}
+            disabled={!avatarFile || uploading}
+          >
+            {uploading ? 'Загрузка…' : 'Загрузить файл'}
+          </button>
+
+          <button type="submit" className="nav-btn primary" style={{ width: 'fit-content' }}>
+            Сохранить
+          </button>
+        </div>
       </form>
     </div>
   );

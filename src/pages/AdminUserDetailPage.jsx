@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { assignUserToClub, getClubs, getUserById, updateUserAdmin } from '../services/api';
+import { assignUserToClub, getClubs, getUserById, resetUserPasswordAdmin, updateUserAdmin } from '../services/api';
 import { normalizeImageSrc } from '../utils/imageSrc';
 
 const AdminUserDetailPage = () => {
@@ -14,6 +14,7 @@ const AdminUserDetailPage = () => {
   const [clubs, setClubs] = useState([]);
   const [form, setForm] = useState({ email: '', full_name: '', avatar: '', role: 'member' });
   const [assign, setAssign] = useState({ clubId: '', role: 'participant' });
+  const [resetPw, setResetPw] = useState({ password: '', confirm: '' });
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
 
@@ -43,7 +44,6 @@ const AdminUserDetailPage = () => {
 
   useEffect(() => {
     if (user?.role === 'admin' && Number.isFinite(userId)) load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.role, userId]);
 
   const onSave = async (e) => {
@@ -68,6 +68,27 @@ const AdminUserDetailPage = () => {
       setStatus('Клуб назначен');
     } catch (e2) {
       setError(e2?.response?.data?.detail || 'Не удалось назначить клуб');
+    }
+  };
+
+  const onResetPassword = async (e) => {
+    e.preventDefault();
+    setError('');
+    setStatus('');
+    if (!resetPw.password || resetPw.password.length < 6) {
+      setError('Пароль должен быть не короче 6 символов');
+      return;
+    }
+    if (resetPw.password !== resetPw.confirm) {
+      setError('Пароли не совпадают');
+      return;
+    }
+    try {
+      await resetUserPasswordAdmin(userId, resetPw.password);
+      setResetPw({ password: '', confirm: '' });
+      setStatus('Пароль сброшен');
+    } catch (e2) {
+      setError(e2?.response?.data?.detail || 'Не удалось сбросить пароль');
     }
   };
 
@@ -132,6 +153,31 @@ const AdminUserDetailPage = () => {
           <option value="leader">leader</option>
         </select>
         <button className="nav-btn" type="submit">Назначить</button>
+      </form>
+
+      <h3 style={{ marginTop: 22, marginBottom: 10 }}>Сбросить пароль</h3>
+      <form onSubmit={onResetPassword} style={{ display: 'grid', gap: 10, maxWidth: 420 }}>
+        <label style={{ display: 'grid', gap: 6 }}>
+          <span>Новый пароль</span>
+          <input
+            type="password"
+            value={resetPw.password}
+            onChange={(e) => setResetPw((p) => ({ ...p, password: e.target.value }))}
+            autoComplete="new-password"
+          />
+        </label>
+        <label style={{ display: 'grid', gap: 6 }}>
+          <span>Повторите пароль</span>
+          <input
+            type="password"
+            value={resetPw.confirm}
+            onChange={(e) => setResetPw((p) => ({ ...p, confirm: e.target.value }))}
+            autoComplete="new-password"
+          />
+        </label>
+        <button className="nav-btn" type="submit" style={{ width: 'fit-content' }}>
+          Сбросить пароль
+        </button>
       </form>
     </div>
   );

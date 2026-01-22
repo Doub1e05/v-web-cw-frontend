@@ -85,6 +85,10 @@
   padding: 4px 8px;
   border-radius: 12px;
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
 
 .club-city {
