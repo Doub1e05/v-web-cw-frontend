@@ -6,6 +6,9 @@
 export function normalizeImageSrc(src) {
   if (!src) return null;
 
+  // data url (base64) - return as is
+  if (src.startsWith('data:')) return src;
+
   // already absolute
   if (/^https?:\/\//i.test(src)) return src;
 

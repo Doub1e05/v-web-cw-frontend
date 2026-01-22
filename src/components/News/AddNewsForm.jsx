@@ -3,10 +3,10 @@ import { createNews } from "../../services/api";
 import './AddNewsForm.css';
 
 export default function AddNewsForm({ clubId, onAdd }) {
-  const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [image, setImage] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
+  const [imageDataUrl, setImageDataUrl] = useState("");
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -17,6 +17,7 @@ export default function AddNewsForm({ clubId, onAdd }) {
       const reader = new FileReader();
       reader.onloadend = () => {
         setImagePreview(reader.result);
+        setImageDataUrl(reader.result);
       };
       reader.readAsDataURL(file);
     }
@@ -25,24 +26,24 @@ export default function AddNewsForm({ clubId, onAdd }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
-    if (!title.trim() || !content.trim()) {
-      setError("Заполните заголовок и текст новости");
+    if (!content.trim()) {
+      setError("Заполните текст новости");
       return;
     }
     try {
       setLoading(true);
       const payload = {
-        title,
         text: content,
         date: new Date().toISOString(),
-        image: image ? `/images/news/${Date.now()}_${image.name}` : null
+        // сохраняем прямо dataURL (base64), чтобы картинка реально отображалась без отдельного upload-сервера
+        image: imageDataUrl || null
       };
       const created = await createNews(clubId, payload);
       if (onAdd) onAdd(created);
-      setTitle("");
       setContent("");
       setImage(null);
       setImagePreview("");
+      setImageDataUrl("");
     } catch (err) {
       console.error("createNews error:", err.response?.data || err.message);
       setError(err.response?.data || err.message);
@@ -53,16 +54,6 @@ export default function AddNewsForm({ clubId, onAdd }) {
 
   return (
     <form className="modal-form" onSubmit={handleSubmit}>
-      <div className="modal-row">
-        <label className="modal-label">Заголовок</label>
-        <input
-          className="modal-input"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Заголовок новости"
-        />
-      </div>
-
       <div className="modal-row">
         <label className="modal-label">Текст</label>
         <textarea

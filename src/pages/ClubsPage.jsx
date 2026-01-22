@@ -35,16 +35,6 @@ const ClubsPage = () => {
 
   return (
     <div className="clubs-page" style={{ padding: 32, maxWidth: 1200, margin: '0 auto' }}>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Все клубы</h1>
-          <p className="page-subtitle">Просмотрите все клубы — выберите карточку чтобы перейти на страницу клуба</p>
-        </div>
-        <div>
-          <button className="add-button" onClick={() => navigate('/')}>На главную</button>
-        </div>
-      </div>
-
       <div className="filters-section">
         {/* Простые фильтры/поиск можно добавить здесь */}
       </div>

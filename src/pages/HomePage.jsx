@@ -74,11 +74,6 @@ const HomePage = () => {
   return (
     <div className="home-container">
       <div className="sidebar-panel">
-        <div className="sidebar-header">
-          <h1 className="sidebar-title"><span className="title-gradient">Турклубы</span> России</h1>
-          <p className="sidebar-subtitle">{totalClubs} активных клубов</p>
-        </div>
-
         <div className="search-wrapper">
           <SearchBar onSearch={handleSearch} placeholder="Поиск клубов..." />
         </div>
@@ -99,32 +94,9 @@ const HomePage = () => {
             ))}
           </div>
         </div>
-
-        <div className="sidebar-footer">
-          <div className="quick-stats">
-            <div className="stat-item">
-              <span className="stat-icon">🏔️</span>
-              <span className="stat-value">{totalClubs}</span>
-              <span className="stat-label">клубов</span>
-            </div>
-            <div className="stat-item">
-              <span className="stat-icon">👥</span>
-              <span className="stat-value">{totalMembers}</span>
-              <span className="stat-label">участников</span>
-            </div>
-          </div>
-        </div>
       </div>
 
       <div className="main-panel">
-        <div className="main-header">
-          <div className="header-info">
-            <h2 className="header-title">{selectedClub ? selectedClub.name : 'Выберите клуб'}</h2>
-            {selectedClub && <div className="header-subtitle"><span className="city-badge">{selectedClub.city}</span></div>}
-          </div>
-          <button className="view-all-button" onClick={() => navigate('/clubs')}>Все клубы →</button>
-        </div>
-
         <div className="map-full-container">
           <div className="card map-full-card">
             <div className="card-header">

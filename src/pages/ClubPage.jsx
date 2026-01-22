@@ -1,24 +1,53 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { getClub, updateClub, deleteMember, deleteNews } from "../services/api";
+import { getClub, updateClub, updateMember, deleteMember, deleteNews } from "../services/api";
 import AddNewsForm from "../components/News/AddNewsForm";
-import AddMemberForm from "../components/Members/AddMemberForm";
 import MembersAccordion from "../components/MembersAccordion";
+import { useAuth } from "../context/AuthContext";
 import { normalizeImageSrc } from '../utils/imageSrc';
 import "./ClubPage.css";
 
 const ClubPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [club, setClub] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("about");
   const [showAddNewsModal, setShowAddNewsModal] = useState(false);
-  const [showAddMemberModal, setShowAddMemberModal] = useState(false);
   const [news, setNews] = useState([]);
-  const [editingDescription, setEditingDescription] = useState(false);
-  const [descriptionText, setDescriptionText] = useState("");
-  const [isDescriptionModalOpen, setIsDescriptionModalOpen] = useState(false);
+
+  const [manageOpen, setManageOpen] = useState(false);
+  const [manageTab, setManageTab] = useState('club');
+  const [manageError, setManageError] = useState('');
+  const [savingClub, setSavingClub] = useState(false);
+  const [clubForm, setClubForm] = useState({
+    name: '',
+    city: '',
+    latitude: '',
+    longitude: '',
+    logo: '',
+    description: '',
+    is_student: 0,
+  });
+
+  const [memberEditOpen, setMemberEditOpen] = useState(false);
+  const [memberSaving, setMemberSaving] = useState(false);
+  const [memberError, setMemberError] = useState('');
+  const [memberForm, setMemberForm] = useState({
+    id: null,
+    full_name: '',
+    role: 'participant',
+    avatar: '',
+    hikes: '',
+    achievements: '',
+  });
+
+  const canManageThisClub = useMemo(() => {
+    if (!user || !club) return false;
+    if (user.role === 'admin') return true;
+    return (club.members || []).some((m) => m.user_id === user.id && m.role === 'leader');
+  }, [user, club]);
 
   useEffect(() => {
     loadClub();
@@ -58,33 +87,105 @@ const ClubPage = () => {
     setShowAddNewsModal(false);
   };
 
-  const handleEditDescription = () => {
-    setDescriptionText(club.description || "");
-    setEditingDescription(true);
+  const openManage = () => {
+    if (!club) return;
+    setManageError('');
+    setManageTab('club');
+    setClubForm({
+      name: club.name ?? '',
+      city: club.city ?? '',
+      latitude: club.latitude ?? '',
+      longitude: club.longitude ?? '',
+      logo: club.logo ?? '',
+      description: club.description ?? '',
+      is_student: Number(club.is_student ?? 0),
+    });
+    setManageOpen(true);
   };
 
-  const handleSaveDescription = async () => {
+  const closeManage = () => {
+    setManageOpen(false);
+    setManageError('');
+  };
+
+  const toNumberOrUndefined = (v) => {
+    if (v === '' || v === null || v === undefined) return undefined;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : undefined;
+  };
+
+  const saveClubInfo = async (e) => {
+    e?.preventDefault?.();
+    setManageError('');
+    setSavingClub(true);
     try {
-      const updated = await updateClub(id, { description: descriptionText });
+      const payload = {
+        name: clubForm.name,
+        city: clubForm.city,
+        latitude: toNumberOrUndefined(clubForm.latitude),
+        longitude: toNumberOrUndefined(clubForm.longitude),
+        logo: clubForm.logo || null,
+        description: clubForm.description || null,
+        is_student: Number.isFinite(Number(clubForm.is_student)) ? Number(clubForm.is_student) : 0,
+      };
+
+      // Remove undefined numeric fields
+      Object.keys(payload).forEach((k) => payload[k] === undefined && delete payload[k]);
+
+      const updated = await updateClub(id, payload);
       setClub(updated);
-      setEditingDescription(false);
+      setNews(updated.news || []);
+      setManageOpen(false);
     } catch (err) {
-      console.error("Ошибка сохранения описания:", err);
+      const detail = err?.response?.data?.detail;
+      setManageError(typeof detail === 'string' ? detail : 'Не удалось сохранить изменения клуба.');
+    } finally {
+      setSavingClub(false);
     }
   };
 
-  const handleCancelEdit = () => {
-    setEditingDescription(false);
-    setDescriptionText("");
+  const openMemberEdit = (m) => {
+    setMemberError('');
+    setMemberForm({
+      id: m.id,
+      full_name: m.full_name ?? '',
+      role: m.role ?? 'participant',
+      avatar: m.avatar ?? '',
+      hikes: m.hikes ?? '',
+      achievements: m.achievements ?? '',
+    });
+    setMemberEditOpen(true);
   };
 
-  const handleMemberAdded = (created) => {
-    if (!created) return;
-    setClub(prev => ({
-      ...prev,
-      members: [created, ...(prev.members || [])]
-    }));
-    setShowAddMemberModal(false);
+  const closeMemberEdit = () => {
+    setMemberEditOpen(false);
+    setMemberError('');
+  };
+
+  const saveMember = async (e) => {
+    e?.preventDefault?.();
+    if (!memberForm.id) return;
+    setMemberError('');
+    setMemberSaving(true);
+    try {
+      const updated = await updateMember(memberForm.id, {
+        full_name: memberForm.full_name,
+        role: memberForm.role,
+        avatar: memberForm.avatar || null,
+        hikes: memberForm.hikes,
+        achievements: memberForm.achievements,
+      });
+      setClub((prev) => ({
+        ...prev,
+        members: (prev.members || []).map((m) => (m.id === updated.id ? updated : m)),
+      }));
+      setMemberEditOpen(false);
+    } catch (err) {
+      const detail = err?.response?.data?.detail;
+      setMemberError(typeof detail === 'string' ? detail : 'Не удалось сохранить участника.');
+    } finally {
+      setMemberSaving(false);
+    }
   };
 
   const handleMemberDeleted = async (memberId) => {
@@ -136,35 +237,35 @@ const ClubPage = () => {
 
   return (
     <div className="club-page">
-      <div className="club-header">
-        <button className="back-button-header" onClick={() => navigate(-1)}>← Назад</button>
-        <div className="header-main">
-          <div className="club-avatar-large">
+      <div className="club-page-header">
+        <button className="club-page-back-button" onClick={() => navigate(-1)}>← Назад</button>
+        <div className="club-page-header-main">
+          <div className="club-page-avatar">
             <img
               src={normalizeImageSrc(club.logo) || '/images/avatars/default.png'}
               alt={club.name}
               onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/avatars/default.png'; }}
             />
           </div>
-          <div className="club-info-main">
-            <h1 className="club-title">{club.name} {club.is_student === 1 && <span className="student-badge-title">🎓 Студенческий</span>}</h1>
-            <div className="club-meta">
-              <div className="meta-badge location"><span className="meta-icon">📍</span>{club.city}</div>
-              <div className="meta-badge members"><span className="meta-icon">👥</span>{club.members?.length || 0} участников</div>
-              <div className="meta-badge active"><span className="meta-icon">📰</span>{news.length} новостей</div>
+          <div className="club-page-info">
+            <h1 className="club-page-title">{club.name} {club.is_student === 1 && <span className="club-page-student-badge">🎓 Студенческий</span>}</h1>
+            <div className="club-page-meta">
+              <div className="club-page-meta-badge location"><span className="club-page-meta-icon">📍</span>{club.city}</div>
+              <div className="club-page-meta-badge members"><span className="club-page-meta-icon">👥</span>{club.members?.length || 0} участников</div>
+              <div className="club-page-meta-badge active"><span className="club-page-meta-icon">📰</span>{news.length} новостей</div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="tabs-navigation">
-        <div className="tabs-container">
-          <button className={`tab-btn ${activeTab === "about" ? "active" : ""}`} onClick={() => setActiveTab("about")}>О клубе</button>
-          <button className={`tab-btn ${activeTab === "news" ? "active" : ""}`} onClick={() => setActiveTab("news")}>
-            Новости <span className="tab-count">{news.length}</span>
+      <div className="club-page-tabs">
+        <div className="club-page-tabs-container">
+          <button className={`club-page-tab ${activeTab === "about" ? "active" : ""}`} onClick={() => setActiveTab("about")}>О клубе</button>
+          <button className={`club-page-tab ${activeTab === "news" ? "active" : ""}`} onClick={() => setActiveTab("news")}>
+            Новости <span className="club-page-tab-count">{news.length}</span>
           </button>
-          <button className={`tab-btn ${activeTab === "members" ? "active" : ""}`} onClick={() => setActiveTab("members")}>
-            Участники <span className="tab-count">{club.members?.length || 0}</span>
+          <button className={`club-page-tab ${activeTab === "members" ? "active" : ""}`} onClick={() => setActiveTab("members")}>
+            Участники <span className="club-page-tab-count">{club.members?.length || 0}</span>
           </button>
         </div>
       </div>
@@ -175,12 +276,11 @@ const ClubPage = () => {
             <div className="content-section">
               <div className="section-header-with-action">
                 <h2 className="section-title">Описание клуба</h2>
-                <button
-                  className="action-button add"
-                  onClick={handleEditDescription}
-                >
-                  <span className="action-icon">✏️</span> Редактировать описание
-                </button>
+                {canManageThisClub && (
+                  <button className="action-button invite" onClick={openManage}>
+                    <span className="action-icon">⚙️</span> Управление клубом
+                  </button>
+                )}
               </div>
               <div className="description-box">
                 <p className="description-text">{club.description || "Описание отсутствует."}</p>
@@ -194,38 +294,64 @@ const ClubPage = () => {
             <div className="content-section">
               <div className="section-header-with-action">
                 <h2 className="section-title">Новости клуба</h2>
-                <button
-                  className="action-button add"
-                  onClick={() => setShowAddNewsModal(true)}
-                >
-                  <span className="action-icon">＋</span> Добавить новость
-                </button>
+                {canManageThisClub && (
+                  <button
+                    className="action-button add"
+                    onClick={() => setShowAddNewsModal(true)}
+                  >
+                    <span className="action-icon">＋</span> Добавить новость
+                  </button>
+                )}
               </div>
 
-              {news && news.length > 0 ? (
-                <div className="news-container">
-                  {news.map((item) => (
-                    <div key={item.id} className="news-card">
-                      <div className="news-image">
-                        {item.image ? <img src={item.image} alt={item.title} /> : <div className="news-image-placeholder">📰</div>}
-                        <div className="news-badge">{formatDate(item.date)}</div>
-                      </div>
-                      <div className="news-content">
-                        <div className="news-header">
-                          <h3 className="news-title">{item.title}</h3>
-                          <button
-                            className="delete-news-button"
-                            onClick={() => handleNewsDeleted(item.id)}
-                          >
-                            Удалить
-                          </button>
-                        </div>
-                        <p className="news-text">{item.text}</p>
-                      </div>
+      {news && news.length > 0 ? (
+        <div className="news-container">
+          {news.map((item) => {
+            const imageSrc = normalizeImageSrc(item.image);
+            return (
+              <div key={item.id} className="news-card">
+                <div className="news-header">
+                  <div className="news-author">
+                    <div className="news-author-avatar">
+                      <img
+                        src={normalizeImageSrc(club.logo) || '/images/avatars/default.png'}
+                        alt={club.name}
+                        onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/avatars/default.png'; }}
+                      />
                     </div>
-                  ))}
+                    <div className="news-author-meta">
+                      <span className="news-author-name">{club.name}</span>
+                      <span className="news-date">{formatDate(item.date)}</span>
+                    </div>
+                  </div>
+                  {canManageThisClub && (
+                    <button
+                      className="delete-news-button"
+                      onClick={() => handleNewsDeleted(item.id)}
+                    >
+                      Удалить
+                    </button>
+                  )}
                 </div>
-              ) : (
+
+                <div className="news-image">
+                  {imageSrc ? (
+                    <img
+                      src={imageSrc}
+                      alt="Иллюстрация новости"
+                      onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/avatars/default.png'; }}
+                    />
+                  ) : (
+                    <div className="news-image-placeholder">📰</div>
+                  )}
+                </div>
+
+                <p className="news-text">{item.text || "Текст новости отсутствует"}</p>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
                 <div className="empty-state">
                   <div className="empty-icon">📰</div>
                   <h3>Новостей пока нет</h3>
@@ -241,21 +367,20 @@ const ClubPage = () => {
             <div className="content-section">
               <div className="section-header-with-action">
                 <h2 className="section-title">Участники</h2>
-                <button
-                  className="action-button add"
-                  onClick={() => setShowAddMemberModal(true)}
-                >
-                  <span className="action-icon">＋</span> Добавить участника
-                </button>
+                {canManageThisClub && (
+                  <button className="action-button invite" onClick={openManage}>
+                    <span className="action-icon">⚙️</span> Управление клубом
+                  </button>
+                )}
               </div>
-              <MembersAccordion members={club.members || []} onDelete={handleMemberDeleted} />
+              <MembersAccordion members={club.members || []} />
             </div>
           </div>
         )}
       </div>
 
       {/* Модалка для добавления новости */}
-      {showAddNewsModal && (
+      {canManageThisClub && showAddNewsModal && (
         <div className="modal-overlay" onClick={() => setShowAddNewsModal(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <h3>Добавить новость</h3>
@@ -264,12 +389,122 @@ const ClubPage = () => {
         </div>
       )}
 
-      {/* Модалка для добавления участника */}
-      {showAddMemberModal && (
-        <div className="modal-overlay" onClick={() => setShowAddMemberModal(false)}>
+      {/* Модалка управления клубом */}
+      {canManageThisClub && manageOpen && (
+        <div className="modal-overlay" onClick={closeManage}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <h3>Добавить участника</h3>
-            <AddMemberForm clubId={id} onAdd={handleMemberAdded} />
+            <h3>Управление клубом</h3>
+
+            <div className="club-page-tabs" style={{ padding: 0, borderBottom: 'none' }}>
+              <div className="club-page-tabs-container" style={{ margin: 0, padding: 0 }}>
+                <button className={`club-page-tab ${manageTab === 'club' ? 'active' : ''}`} onClick={() => setManageTab('club')}>
+                  Данные клуба
+                </button>
+                <button className={`club-page-tab ${manageTab === 'members' ? 'active' : ''}`} onClick={() => setManageTab('members')}>
+                  Участники
+                </button>
+              </div>
+            </div>
+
+            {manageError && <div className="modal-error" style={{ marginTop: 12 }}>{manageError}</div>}
+
+            {manageTab === 'club' && (
+              <form className="modal-form" onSubmit={saveClubInfo} style={{ marginTop: 12 }}>
+                <div className="modal-row">
+                  <label className="modal-label">Название</label>
+                  <input className="modal-input" value={clubForm.name} onChange={(e) => setClubForm((p) => ({ ...p, name: e.target.value }))} />
+                </div>
+                <div className="modal-row">
+                  <label className="modal-label">Город</label>
+                  <input className="modal-input" value={clubForm.city} onChange={(e) => setClubForm((p) => ({ ...p, city: e.target.value }))} />
+                </div>
+                <div style={{ display: 'flex', gap: 12 }}>
+                  <div className="modal-row" style={{ flex: 1 }}>
+                    <label className="modal-label">Широта</label>
+                    <input className="modal-input" value={clubForm.latitude} onChange={(e) => setClubForm((p) => ({ ...p, latitude: e.target.value }))} />
+                  </div>
+                  <div className="modal-row" style={{ flex: 1 }}>
+                    <label className="modal-label">Долгота</label>
+                    <input className="modal-input" value={clubForm.longitude} onChange={(e) => setClubForm((p) => ({ ...p, longitude: e.target.value }))} />
+                  </div>
+                </div>
+                <div className="modal-row">
+                  <label className="modal-label">Лого (URL или путь)</label>
+                  <input className="modal-input" value={clubForm.logo} onChange={(e) => setClubForm((p) => ({ ...p, logo: e.target.value }))} />
+                </div>
+                <div className="modal-row">
+                  <label className="modal-label">Описание</label>
+                  <textarea className="modal-textarea" value={clubForm.description} onChange={(e) => setClubForm((p) => ({ ...p, description: e.target.value }))} />
+                </div>
+                <div className="modal-row">
+                  <label className="modal-label">Студенческий (0/1)</label>
+                  <input className="modal-input" value={clubForm.is_student} onChange={(e) => setClubForm((p) => ({ ...p, is_student: e.target.value }))} />
+                </div>
+
+                <div className="modal-actions">
+                  <button type="button" className="modal-button cancel" onClick={closeManage}>Закрыть</button>
+                  <button type="submit" className="modal-button primary" disabled={savingClub}>{savingClub ? 'Сохранение…' : 'Сохранить'}</button>
+                </div>
+              </form>
+            )}
+
+            {manageTab === 'members' && (
+              <div style={{ marginTop: 12 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {(club.members || []).map((m) => (
+                    <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 12, border: '1px solid #e6eef8', borderRadius: 12, padding: 10 }}>
+                      <img
+                        src={normalizeImageSrc(m.avatar) || '/images/avatars/default.png'}
+                        alt={m.full_name}
+                        style={{ width: 40, height: 40, borderRadius: 10, objectFit: 'cover' }}
+                      />
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontWeight: 800, color: '#0f172a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.full_name}</div>
+                        <div style={{ fontSize: 13, color: '#64748b' }}>{m.role === 'leader' ? 'Руководитель' : 'Участник'}</div>
+                      </div>
+                      <button type="button" className="modal-button cancel" onClick={() => openMemberEdit(m)}>Редактировать</button>
+                      <button type="button" className="modal-button primary" onClick={() => handleMemberDeleted(m.id)}>Удалить</button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Модалка редактирования участника */}
+      {canManageThisClub && memberEditOpen && (
+        <div className="modal-overlay" onClick={closeMemberEdit}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h3>Редактировать участника</h3>
+            {memberError && <div className="modal-error">{memberError}</div>}
+            <form className="modal-form" onSubmit={saveMember} style={{ marginTop: 12 }}>
+              <div className="modal-row">
+                <label className="modal-label">ФИО</label>
+                <input className="modal-input" value={memberForm.full_name} onChange={(e) => setMemberForm((p) => ({ ...p, full_name: e.target.value }))} />
+              </div>
+              <div className="modal-row">
+                <label className="modal-label">Роль (participant/leader)</label>
+                <input className="modal-input" value={memberForm.role} onChange={(e) => setMemberForm((p) => ({ ...p, role: e.target.value }))} />
+              </div>
+              <div className="modal-row">
+                <label className="modal-label">Аватар (URL или путь)</label>
+                <input className="modal-input" value={memberForm.avatar} onChange={(e) => setMemberForm((p) => ({ ...p, avatar: e.target.value }))} />
+              </div>
+              <div className="modal-row">
+                <label className="modal-label">Походы</label>
+                <textarea className="modal-textarea" value={memberForm.hikes} onChange={(e) => setMemberForm((p) => ({ ...p, hikes: e.target.value }))} />
+              </div>
+              <div className="modal-row">
+                <label className="modal-label">Достижения</label>
+                <textarea className="modal-textarea" value={memberForm.achievements} onChange={(e) => setMemberForm((p) => ({ ...p, achievements: e.target.value }))} />
+              </div>
+              <div className="modal-actions">
+                <button type="button" className="modal-button cancel" onClick={closeMemberEdit}>Отмена</button>
+                <button type="submit" className="modal-button primary" disabled={memberSaving}>{memberSaving ? 'Сохранение…' : 'Сохранить'}</button>
+              </div>
+            </form>
           </div>
         </div>
       )}

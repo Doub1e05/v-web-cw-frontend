@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { getClubs } from '../services/api';
 import NewsCard from '../components/News/NewsCard';
+import { normalizeImageSrc } from '../utils/imageSrc';
 import './NewsPage.css';
 
 const NewsPage = () => {
@@ -18,9 +19,12 @@ const NewsPage = () => {
       const allNews = response.data.flatMap(club => 
         (club.news || []).map(item => ({
           ...item,
+          text: item.text ?? item.content ?? "",
+          date: item.date ?? item.published_at ?? item.created_at,
           clubName: club.name,
           clubId: club.id,
-          clubLogo: club.logo
+          clubLogo: normalizeImageSrc(club.logo),
+          image: normalizeImageSrc(item.image)
         }))
       );
       
@@ -99,33 +103,6 @@ const NewsPage = () => {
                   </button>
                 );
               })}
-            </div>
-          </div>
-
-          <div className="sidebar-card">
-            <h3 className="sidebar-title">Статистика</h3>
-            <div className="stats-list">
-              <div className="stat-item">
-                <span className="stat-label">Всего новостей</span>
-                <span className="stat-value">{news.length}</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-label">Клубов</span>
-                <span className="stat-value">
-                  {Array.from(new Set(news.map(n => n.clubName))).length}
-                </span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-label">За месяц</span>
-                <span className="stat-value">
-                  {news.filter(n => {
-                    const newsDate = new Date(n.date);
-                    const monthAgo = new Date();
-                    monthAgo.setMonth(monthAgo.getMonth() - 1);
-                    return newsDate > monthAgo;
-                  }).length}
-                </span>
-              </div>
             </div>
           </div>
         </div>

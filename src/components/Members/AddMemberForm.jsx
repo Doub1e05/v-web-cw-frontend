@@ -8,6 +8,7 @@ export default function AddMemberForm({ clubId, onAdd }) {
   const [achievements, setAchievements] = useState("");
   const [avatar, setAvatar] = useState(null);
   const [avatarPreview, setAvatarPreview] = useState("");
+  const [avatarDataUrl, setAvatarDataUrl] = useState("");
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -18,6 +19,7 @@ export default function AddMemberForm({ clubId, onAdd }) {
       const reader = new FileReader();
       reader.onloadend = () => {
         setAvatarPreview(reader.result);
+        setAvatarDataUrl(reader.result);
       };
       reader.readAsDataURL(file);
     }
@@ -37,7 +39,8 @@ export default function AddMemberForm({ clubId, onAdd }) {
         role,
         hikes: hikes || null,
         achievements: achievements || null,
-        avatar: avatar ? `/images/avatars/${Date.now()}_${avatar.name}` : null
+        // сохраняем прямо dataURL (base64), чтобы аватарка реально отображалась без отдельного upload-сервера
+        avatar: avatarDataUrl || null
       };
       const created = await createMember(clubId, payload);
       if (onAdd) onAdd(created);
@@ -47,6 +50,7 @@ export default function AddMemberForm({ clubId, onAdd }) {
       setAchievements("");
       setAvatar(null);
       setAvatarPreview("");
+      setAvatarDataUrl("");
     } catch (err) {
       console.error("createMember error:", err.response?.data || err.message);
       setError(err.response?.data || err.message);

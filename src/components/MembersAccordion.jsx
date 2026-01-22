@@ -1,19 +1,9 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { normalizeImageSrc } from '../utils/imageSrc';
 import './MembersAccordion.css';
 
-const MembersAccordion = ({ members, onDelete }) => {
+const MembersAccordion = ({ members }) => {
   const navigate = useNavigate();
-  const [deletingId, setDeletingId] = useState(null);
-
-  const handleDelete = async (memberId) => {
-    setDeletingId(memberId);
-    if (onDelete) {
-      await onDelete(memberId);
-    }
-    setDeletingId(null);
-  };
 
   return (
     <div className="members-accordion">
@@ -34,15 +24,6 @@ const MembersAccordion = ({ members, onDelete }) => {
                 {m.full_name}
               </div>
               <div className="member-role">{m.role === 'leader' ? 'Руководитель' : 'Участник'}</div>
-              {onDelete && (
-                <button
-                  className="delete-button"
-                  onClick={() => handleDelete(m.id)}
-                  disabled={deletingId === m.id}
-                >
-                  {deletingId === m.id ? 'Удаление...' : 'Удалить'}
-                </button>
-              )}
             </div>
           </div>
         ))}

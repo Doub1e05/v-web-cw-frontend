@@ -29,14 +29,13 @@ const MemberPage = () => {
     <div className="member-page">
       <div className="member-header">
         <img
-          className="member-avatar"
+          className="member-page-avatar"
           src={avatar || '/images/avatars/default.png'}
-          alt={member.name}
+          alt={member.full_name}
           onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/avatars/default.png'; }}
         />
         <div className="member-info">
-          <h2>{member.name}</h2>
-          <p>{member.club_name}</p>
+          <h2>{member.full_name}</h2>
         </div>
       </div>
       
