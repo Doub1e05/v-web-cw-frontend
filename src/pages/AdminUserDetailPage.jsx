@@ -12,7 +12,7 @@ const AdminUserDetailPage = () => {
 
   const [target, setTarget] = useState(null);
   const [clubs, setClubs] = useState([]);
-  const [form, setForm] = useState({ email: '', full_name: '', avatar: '', role: 'member' });
+  const [form, setForm] = useState({ email: '', full_name: '', role: 'member' });
   const [assign, setAssign] = useState({ clubId: '', role: 'participant' });
   const [resetPw, setResetPw] = useState({ password: '', confirm: '' });
   const [status, setStatus] = useState('');
@@ -22,7 +22,7 @@ const AdminUserDetailPage = () => {
     if (!loading && (!user || user.role !== 'admin')) navigate('/');
   }, [loading, user, navigate]);
 
-  const previewSrc = useMemo(() => normalizeImageSrc(form.avatar) || '/images/avatars/default.png', [form.avatar]);
+  const previewSrc = useMemo(() => normalizeImageSrc(target?.avatar) || '/images/avatars/default.png', [target?.avatar]);
 
   const load = async () => {
     setError('');
@@ -33,7 +33,6 @@ const AdminUserDetailPage = () => {
       setForm({
         email: u.email || '',
         full_name: u.full_name || '',
-        avatar: u.avatar || '',
         role: u.role || 'member',
       });
       setClubs(c);
@@ -132,10 +131,6 @@ const AdminUserDetailPage = () => {
             <option value="club_leader">club_leader</option>
             <option value="admin">admin</option>
           </select>
-        </label>
-        <label style={{ display: 'grid', gap: 6 }}>
-          <span>Аватар (URL или /static/...)</span>
-          <input value={form.avatar} onChange={(e) => setForm((p) => ({ ...p, avatar: e.target.value }))} />
         </label>
         <button className="nav-btn primary" style={{ width: 'fit-content' }} type="submit">Сохранить</button>
       </form>

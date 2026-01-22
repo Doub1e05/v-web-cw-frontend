@@ -48,7 +48,7 @@ const ClubCard = ({ club, onSelect, isSelected }) => {
             {club.members.slice(0, 4).map((member) => (
               <div key={member.id} className="member-avatar">
                 {member.avatar ? (
-                  <img src={member.avatar} alt={member.full_name} />
+                  <img src={normalizeImageSrc(member.avatar)} alt={member.full_name} />
                 ) : (
                   <span className="avatar-fallback">
                     {member.full_name.charAt(0)}

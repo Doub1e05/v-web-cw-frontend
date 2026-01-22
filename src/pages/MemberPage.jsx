@@ -27,12 +27,17 @@ const MemberPage = () => {
           unofficial_hikes: m?.unofficial_hikes || '',
           about: m?.about || '',
         });
+
+        // Default to an editable tab for non-admins.
+        if (user?.role !== 'admin') {
+          setActiveTab('unofficial');
+        }
       } catch (e) {
         console.error(e);
       }
     })();
     return () => { mounted = false; };
-  }, [id]);
+  }, [id, user?.role]);
 
   const isAdmin = user?.role === 'admin';
   const isSelf = Boolean(

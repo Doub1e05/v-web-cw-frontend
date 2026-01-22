@@ -9,7 +9,6 @@ const ProfilePage = () => {
   const navigate = useNavigate();
 
   const [fullName, setFullName] = useState('');
-  const [avatar, setAvatar] = useState('');
   const [avatarFile, setAvatarFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [status, setStatus] = useState('');
@@ -22,10 +21,9 @@ const ProfilePage = () => {
   useEffect(() => {
     if (!user) return;
     setFullName(user.full_name || '');
-    setAvatar(user.avatar || '');
   }, [user]);
 
-  const previewSrc = useMemo(() => normalizeImageSrc(avatar) || '/images/avatars/default.png', [avatar]);
+  const previewSrc = useMemo(() => normalizeImageSrc(user?.avatar) || '/images/avatars/default.png', [user?.avatar]);
 
   const onUploadAvatar = async () => {
     if (!avatarFile) return;
@@ -33,8 +31,7 @@ const ProfilePage = () => {
     setError('');
     setUploading(true);
     try {
-      const updated = await uploadMyAvatar(avatarFile);
-      setAvatar(updated?.avatar || '');
+      await uploadMyAvatar(avatarFile);
       setAvatarFile(null);
       invalidateClubsCache();
       await refreshMe();
@@ -51,7 +48,7 @@ const ProfilePage = () => {
     setStatus('');
     setError('');
     try {
-      await updateMe({ full_name: fullName, avatar });
+      await updateMe({ full_name: fullName });
       invalidateClubsCache();
       await refreshMe();
       setStatus('Сохранено');
@@ -86,11 +83,6 @@ const ProfilePage = () => {
         <label style={{ display: 'grid', gap: 6 }}>
           <span>ФИО</span>
           <input value={fullName} onChange={(e) => setFullName(e.target.value)} required />
-        </label>
-
-        <label style={{ display: 'grid', gap: 6 }}>
-          <span>Аватар (URL или /static/...)</span>
-          <input value={avatar} onChange={(e) => setAvatar(e.target.value)} placeholder="/static/images/..." />
         </label>
 
         <label style={{ display: 'grid', gap: 6 }}>

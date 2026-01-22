@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { getClub, updateClub, updateMember, deleteMember, deleteNews } from "../services/api";
+import { getClub, updateClub, updateMember, deleteMember, deleteNews, uploadImage } from "../services/api";
 import AddNewsForm from "../components/News/AddNewsForm";
 import MembersAccordion from "../components/MembersAccordion";
 import { useAuth } from "../context/AuthContext";
@@ -21,6 +21,8 @@ const ClubPage = () => {
   const [manageTab, setManageTab] = useState('club');
   const [manageError, setManageError] = useState('');
   const [savingClub, setSavingClub] = useState(false);
+  const [logoFile, setLogoFile] = useState(null);
+  const [logoUploading, setLogoUploading] = useState(false);
   const [clubForm, setClubForm] = useState({
     name: '',
     city: '',
@@ -106,6 +108,25 @@ const ClubPage = () => {
   const closeManage = () => {
     setManageOpen(false);
     setManageError('');
+    setLogoFile(null);
+    setLogoUploading(false);
+  };
+
+  const uploadClubLogo = async () => {
+    if (!logoFile) return;
+    setManageError('');
+    setLogoUploading(true);
+    try {
+      const res = await uploadImage(logoFile);
+      const url = res?.url || res?.data?.url;
+      if (!url) throw new Error('No url returned');
+      setClubForm((p) => ({ ...p, logo: url }));
+      setLogoFile(null);
+    } catch (e) {
+      setManageError(e?.response?.data?.detail || 'Не удалось загрузить лого');
+    } finally {
+      setLogoUploading(false);
+    }
   };
 
   const toNumberOrUndefined = (v) => {
@@ -434,8 +455,26 @@ const ClubPage = () => {
                   </div>
                 </div>
                 <div className="modal-row">
-                  <label className="modal-label">Лого (URL или путь)</label>
-                  <input className="modal-input" value={clubForm.logo} onChange={(e) => setClubForm((p) => ({ ...p, logo: e.target.value }))} />
+                  <label className="modal-label">Лого клуба (только файл)</label>
+                  <input
+                    type="file"
+                    className="modal-input"
+                    accept="image/*"
+                    onChange={(e) => setLogoFile(e.target.files?.[0] || null)}
+                  />
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <button type="button" className="modal-button" onClick={uploadClubLogo} disabled={!logoFile || logoUploading}>
+                      {logoUploading ? 'Загрузка…' : 'Загрузить'}
+                    </button>
+                    {clubForm.logo && (
+                      <img
+                        src={normalizeImageSrc(clubForm.logo) || '/images/avatars/default.png'}
+                        alt="logo"
+                        style={{ width: 44, height: 44, borderRadius: 10, objectFit: 'cover', border: '1px solid #e2e8f0' }}
+                        onError={(ev) => { ev.currentTarget.onerror = null; ev.currentTarget.src = '/images/avatars/default.png'; }}
+                      />
+                    )}
+                  </div>
                 </div>
                 <div className="modal-row">
                   <label className="modal-label">Описание</label>
@@ -494,8 +533,10 @@ const ClubPage = () => {
                 <input className="modal-input" value={memberForm.role} onChange={(e) => setMemberForm((p) => ({ ...p, role: e.target.value }))} />
               </div>
               <div className="modal-row">
-                <label className="modal-label">Аватар (URL или путь)</label>
-                <input className="modal-input" value={memberForm.avatar} onChange={(e) => setMemberForm((p) => ({ ...p, avatar: e.target.value }))} />
+                <label className="modal-label">Аватар</label>
+                <div style={{ fontSize: 13, color: '#64748b' }}>
+                  Аватар загружается через профиль пользователя (файлом).
+                </div>
               </div>
               <div className="modal-row">
                 <label className="modal-label">Походы</label>
