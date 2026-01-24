@@ -158,6 +158,10 @@ const ClubPage = () => {
       setNews(updated.news || []);
       setManageOpen(false);
     } catch (err) {
+      if (err?.response?.status === 401) {
+        setManageError('Сессия истекла. Пожалуйста, войдите заново.');
+        return;
+      }
       const detail = err?.response?.data?.detail;
       setManageError(typeof detail === 'string' ? detail : 'Не удалось сохранить изменения клуба.');
     } finally {
@@ -270,15 +274,26 @@ const ClubPage = () => {
           </div>
           <div className="club-page-info">
             <h1 className="club-page-title">
-              {club.name}{' '}
-              {club.is_student === 1 && (
+              <span className="club-page-title-text">{club.name}</span>{' '}
+              {Number(club.is_student) === 1 && (
                 <span className="student-badge" title="Студенческий клуб">🎓</span>
+              )}
+
+              {canManageThisClub && (
+                <button
+                  type="button"
+                  className="club-page-gear-button"
+                  onClick={openManage}
+                  aria-label="Управление клубом"
+                  title="Управление клубом"
+                >
+                  ⚙️
+                </button>
               )}
             </h1>
             <div className="club-page-meta">
               <div className="club-page-meta-badge location"><span className="club-page-meta-icon">📍</span>{club.city}</div>
               <div className="club-page-meta-badge members"><span className="club-page-meta-icon">👥</span>{club.members?.length || 0} участников</div>
-              <div className="club-page-meta-badge active"><span className="club-page-meta-icon">📰</span>{news.length} новостей</div>
             </div>
           </div>
         </div>
@@ -288,7 +303,7 @@ const ClubPage = () => {
         <div className="club-page-tabs-container">
           <button className={`club-page-tab ${activeTab === "about" ? "active" : ""}`} onClick={() => setActiveTab("about")}>О клубе</button>
           <button className={`club-page-tab ${activeTab === "news" ? "active" : ""}`} onClick={() => setActiveTab("news")}>
-            Новости <span className="club-page-tab-count">{news.length}</span>
+            Новости
           </button>
           <button className={`club-page-tab ${activeTab === "members" ? "active" : ""}`} onClick={() => setActiveTab("members")}>
             Участники <span className="club-page-tab-count">{club.members?.length || 0}</span>
@@ -302,11 +317,6 @@ const ClubPage = () => {
             <div className="content-section">
               <div className="section-header-with-action">
                 <h2 className="section-title">Описание клуба</h2>
-                {canManageThisClub && (
-                  <button className="action-button invite" onClick={openManage}>
-                    <span className="action-icon">⚙️</span> Управление клубом
-                  </button>
-                )}
               </div>
               <div className="description-box">
                 <p className="description-text">{club.description || "Описание отсутствует."}</p>
@@ -393,11 +403,6 @@ const ClubPage = () => {
             <div className="content-section">
               <div className="section-header-with-action">
                 <h2 className="section-title">Участники</h2>
-                {canManageThisClub && (
-                  <button className="action-button invite" onClick={openManage}>
-                    <span className="action-icon">⚙️</span> Управление клубом
-                  </button>
-                )}
               </div>
               <MembersAccordion members={club.members || []} />
             </div>

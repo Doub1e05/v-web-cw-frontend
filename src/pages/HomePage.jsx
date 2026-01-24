@@ -118,7 +118,13 @@ const HomePage = () => {
               <div className="info-card">
                 <div className="info-header">
                   <div className="info-logo">{selectedClub.logo ? <img src={normalizeImageSrc(selectedClub.logo)} alt={selectedClub.name} /> : <span>🏔️</span>}</div>
-                  <div className="info-title"><h4>{selectedClub.name}</h4><p className="info-city">{selectedClub.city}</p></div>
+                  <div className="info-title">
+                    <h4>
+                      {selectedClub.name}{' '}
+                      {Number(selectedClub.is_student) === 1 && <span className="student-badge" title="Студенческий клуб">🎓</span>}
+                    </h4>
+                    <p className="info-city">{selectedClub.city}</p>
+                  </div>
                 </div>
 
                 <div className="info-stats">

@@ -15,7 +15,7 @@ const ClubPreview = ({ club, isSelected, onClick }) => {
         />
       </div>
         <div className="club-meta">
-          <div className="club-name">{club.name} {club.is_student === 1 && <span className="student-badge">🎓</span>}</div>
+          <div className="club-name">{club.name} {Number(club.is_student) === 1 && <span className="student-badge">🎓</span>}</div>
           <div className="club-city">{club.city}</div>
         </div>
     </div>

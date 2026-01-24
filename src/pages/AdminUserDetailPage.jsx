@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { assignUserToClub, getClubs, getUserById, resetUserPasswordAdmin, updateUserAdmin } from '../services/api';
+import { assignUserToClub, deleteUserAdmin, getClubs, getUserById, resetUserPasswordAdmin, updateUserAdmin } from '../services/api';
 import { normalizeImageSrc } from '../utils/imageSrc';
 
 const AdminUserDetailPage = () => {
@@ -12,7 +12,7 @@ const AdminUserDetailPage = () => {
 
   const [target, setTarget] = useState(null);
   const [clubs, setClubs] = useState([]);
-  const [form, setForm] = useState({ email: '', full_name: '', role: 'member' });
+  const [form, setForm] = useState({ email: '', full_name: '', role: 'member', rank: 'без разряда' });
   const [assign, setAssign] = useState({ clubId: '', role: 'participant' });
   const [resetPw, setResetPw] = useState({ password: '', confirm: '' });
   const [status, setStatus] = useState('');
@@ -34,6 +34,7 @@ const AdminUserDetailPage = () => {
         email: u.email || '',
         full_name: u.full_name || '',
         role: u.role || 'member',
+        rank: u.rank || 'без разряда',
       });
       setClubs(c);
     } catch (e) {
@@ -91,6 +92,22 @@ const AdminUserDetailPage = () => {
     }
   };
 
+  const onDeleteUser = async () => {
+    setError('');
+    setStatus('');
+    if (!target?.id) return;
+
+    const ok = window.confirm('Удалить пользователя? Это действие необратимо.');
+    if (!ok) return;
+
+    try {
+      await deleteUserAdmin(target.id);
+      navigate('/admin/users');
+    } catch (e2) {
+      setError(e2?.response?.data?.detail || 'Не удалось удалить пользователя');
+    }
+  };
+
   if (loading) return <div style={{ padding: 24 }}>Загрузка...</div>;
   if (!user || user.role !== 'admin') return null;
 
@@ -127,9 +144,23 @@ const AdminUserDetailPage = () => {
         <label style={{ display: 'grid', gap: 6 }}>
           <span>Роль</span>
           <select value={form.role} onChange={(e) => setForm((p) => ({ ...p, role: e.target.value }))}>
-            <option value="member">member</option>
-            <option value="club_leader">club_leader</option>
-            <option value="admin">admin</option>
+            <option value="member">Участник</option>
+            <option value="club_leader">Руководитель</option>
+            <option value="admin">Админ</option>
+            <option value="no_club">Без клуба</option>
+          </select>
+        </label>
+
+        <label style={{ display: 'grid', gap: 6 }}>
+          <span>Разряд</span>
+          <select value={form.rank} onChange={(e) => setForm((p) => ({ ...p, rank: e.target.value }))}>
+            <option value="без разряда">Без разряда</option>
+            <option value="3 разряд">3 разряд</option>
+            <option value="2 разряд">2 разряд</option>
+            <option value="1 разряд">1 разряд</option>
+            <option value="КМС">КМС</option>
+            <option value="МС">МС</option>
+            <option value="МСМК">МСМК</option>
           </select>
         </label>
         <button className="nav-btn primary" style={{ width: 'fit-content' }} type="submit">Сохранить</button>
@@ -174,6 +205,16 @@ const AdminUserDetailPage = () => {
           Сбросить пароль
         </button>
       </form>
+
+      <h3 style={{ marginTop: 22, marginBottom: 10, color: '#b00' }}>Опасная зона</h3>
+      <button
+        className="nav-btn"
+        type="button"
+        onClick={onDeleteUser}
+        style={{ width: 'fit-content', borderColor: '#b00', color: '#b00' }}
+      >
+        Удалить пользователя
+      </button>
     </div>
   );
 };

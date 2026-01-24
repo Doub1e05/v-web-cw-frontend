@@ -13,6 +13,8 @@ import RegisterPage from "./pages/RegisterPage";
 import ProfilePage from "./pages/ProfilePage";
 import AdminUsersPage from "./pages/AdminUsersPage";
 import AdminUserDetailPage from "./pages/AdminUserDetailPage";
+import AdminClubsPage from "./pages/AdminClubsPage";
+import AdminClubDetailPage from "./pages/AdminClubDetailPage";
 
 function App() {
   return (
@@ -32,6 +34,8 @@ function App() {
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/admin/users" element={<AdminUsersPage />} />
               <Route path="/admin/users/:id" element={<AdminUserDetailPage />} />
+              <Route path="/admin/clubs" element={<AdminClubsPage />} />
+              <Route path="/admin/clubs/:id" element={<AdminClubDetailPage />} />
               <Route path="/events" element={<div>Страница событий (в разработке)</div>} />
             </Routes>
           </Suspense>

@@ -32,6 +32,13 @@ const AdminUsersPage = () => {
   if (loading) return <div style={{ padding: 24 }}>Загрузка...</div>;
   if (!user || user.role !== 'admin') return null;
 
+  const roleLabel = (role) => {
+    if (role === 'admin') return 'Админ';
+    if (role === 'club_leader') return 'Руководитель';
+    if (role === 'no_club') return 'Без клуба';
+    return 'Участник';
+  };
+
   return (
     <div style={{ maxWidth: 900, margin: '0 auto', padding: 24 }}>
       <h2 style={{ marginBottom: 12 }}>Пользователи</h2>
@@ -56,7 +63,7 @@ const AdminUsersPage = () => {
             style={{ padding: 12, border: '1px solid rgba(0,0,0,0.08)', borderRadius: 10, textDecoration: 'none' }}
           >
             <div style={{ fontWeight: 600 }}>{u.full_name || u.email}</div>
-            <div style={{ opacity: 0.75, fontSize: 13 }}>{u.email} · {u.role}</div>
+            <div style={{ opacity: 0.75, fontSize: 13 }}>{u.email} · {roleLabel(u.role)}</div>
           </Link>
         ))}
       </div>

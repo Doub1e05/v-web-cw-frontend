@@ -69,9 +69,14 @@ const AppLayout = ({ children }) => {
                                         Профиль
                                     </button>
                                     {user.role === 'admin' && (
-                                        <button className="dropdown-item" onClick={() => { setMenuOpen(false); navigate('/admin/users'); }}>
-                                            Пользователи
-                                        </button>
+                                        <>
+                                            <button className="dropdown-item" onClick={() => { setMenuOpen(false); navigate('/admin/users'); }}>
+                                                Пользователи
+                                            </button>
+                                            <button className="dropdown-item" onClick={() => { setMenuOpen(false); navigate('/admin/clubs'); }}>
+                                                Клубы
+                                            </button>
+                                        </>
                                     )}
                                     <div className="dropdown-sep" />
                                     <button className="dropdown-item danger" onClick={() => { setMenuOpen(false); logout(); }}>

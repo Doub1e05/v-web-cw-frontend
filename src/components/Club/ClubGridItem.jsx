@@ -16,7 +16,7 @@ const ClubGridItem = ({ club, onClick }) => {
           />
         </div>
         <div className="club-info">
-          <h4 className="club-name">{club.name} {club.is_student === 1 && <span className="student-badge">🎓</span>}</h4>
+          <h4 className="club-name">{club.name} {Number(club.is_student) === 1 && <span className="student-badge">🎓</span>}</h4>
           <p className="club-city">{club.city}</p>
         </div>
       </div>

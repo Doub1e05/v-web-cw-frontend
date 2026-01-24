@@ -9,7 +9,13 @@ const api = axios.create({
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
   if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+    // Axios v1 may use AxiosHeaders which prefers .set()
+    if (config.headers && typeof config.headers.set === 'function') {
+      config.headers.set('Authorization', `Bearer ${token}`);
+    } else {
+      config.headers = config.headers || {};
+      config.headers.Authorization = `Bearer ${token}`;
+    }
   }
   return config;
 });
@@ -72,6 +78,11 @@ export async function updateUserAdmin(userId, payload) {
   return res.data;
 }
 
+export async function deleteUserAdmin(userId) {
+  const res = await api.delete(`/users/${userId}`);
+  return res.data;
+}
+
 export async function resetUserPasswordAdmin(userId, password) {
   const res = await api.post(`/users/${userId}/reset_password`, { password });
   return res.data;
@@ -115,9 +126,24 @@ export async function getClub(id) {
   return api.get(`/clubs/${id}`);
 }
 
+export async function createClubAdmin(payload) {
+  const res = await api.post('/clubs', payload);
+  invalidateClubsCache();
+  return res.data;
+}
+
 // Добавлен метод для получения участника
 export async function getMember(id) {
   return api.get(`/members/${id}`);
+}
+
+export async function getMyMember() {
+  return api.get('/members/me');
+}
+
+export async function updateMyMember(data) {
+  const res = await api.patch('/members/me', data);
+  return res.data;
 }
 
 export async function createNews(clubId, data) {
@@ -133,6 +159,12 @@ export async function createNews(clubId, data) {
 
 export async function updateClub(clubId, data) {
   const res = await api.patch(`/clubs/${clubId}`, data);
+  return res.data;
+}
+
+export async function deleteClubAdmin(clubId) {
+  const res = await api.delete(`/clubs/${clubId}`);
+  invalidateClubsCache();
   return res.data;
 }
 

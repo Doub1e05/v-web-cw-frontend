@@ -106,13 +106,13 @@
 }
 
 .dropdown-name {
-    color: var(--light);
+    color: #ffffff;
     font-weight: 700;
     font-size: 14px;
 }
 
 .dropdown-email {
-    color: var(--gray-400);
+    color: rgba(255, 255, 255, 0.72);
     font-size: 12px;
     margin-top: 2px;
 }
@@ -123,7 +123,7 @@
     padding: 10px 12px;
     background: transparent;
     border: none;
-    color: var(--light);
+    color: #ffffff;
     cursor: pointer;
     font-size: 13px;
     font-weight: 600;
